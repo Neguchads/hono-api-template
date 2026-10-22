@@ -41,9 +41,23 @@ export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
     if (error.status >= 500) c.set('unhandledError', error);
     return failure(c, error);
   }
-  if (error instanceof HTTPException && error.status < 500) return failure(c, fails(codeForStatus(error.status)));
+  if (error instanceof HTTPException && error.status < 500) {
+    const response = failure(c, fails(codeForStatus(error.status)));
+    copyExceptionHeaders(error, response);
+    return response;
+  }
   return internalError(c, error);
 };
+
+// Um middleware (ex.: basicAuth) pode anexar headers à exceção, como o WWW-Authenticate do 401.
+// O corpo é sempre o envelope, então os headers que descrevem o corpo não são copiados.
+const bodyHeaders = new Set(['content-type', 'content-length']);
+
+function copyExceptionHeaders(error: HTTPException, response: Response) {
+  for (const [name, value] of error.res?.headers ?? []) {
+    if (!bodyHeaders.has(name)) response.headers.set(name, value);
+  }
+}
 
 function internalError(c: Context<AppEnv>, error: unknown) {
   c.set('unhandledError', error);

@@ -90,6 +90,8 @@ Testes ficam ao lado do arquivo (`*.test.ts`).
 | `/health/live` e `/health/ready` fora de `/api/v1` | `src/modules/health` | `app.test.ts` › health |
 | Paginação com `limit` máximo 100 e `orderBy` de allowlist | `src/shared/pagination.ts` | `pagination.test.ts`, `app.test.ts` |
 | DTO de escrita sem campo de privilégio | `src/modules/items` | `app.test.ts` › mass assignment |
+| Headers de `HTTPException` 4xx preservados (ex.: `WWW-Authenticate`) | `src/shared/http.ts` | `http.test.ts` |
+| Teto de itens no exemplo em memória (409 quando cheio) | `src/modules/items` | `items.routes.test.ts` |
 | Fronteira entre camadas por regex sobre os imports | `src/architecture.test.ts` | ele mesmo |
 
 ## Como usar como base
