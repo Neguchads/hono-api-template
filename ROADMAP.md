@@ -16,6 +16,8 @@ Cada item tem um critério de aceite que dá para conferir com um comando.
 | Health | `GET /health/live` responde 200; `GET /api/v1/health/live` responde 404 |
 | Paginação limitada | `limit` acima de 100 responde 422; `meta.pagination.nextCursor` é `null` na última página; cursor de outro `orderBy` responde 422 |
 | Teste de arquitetura | Um import de `shared/` para `app.ts` faz `node --test src/architecture.test.ts` falhar |
+| Headers de erro 4xx | `HTTPException(401)` com `WWW-Authenticate` responde 401 em envelope e mantém o header (teste `keeps the headers`) |
+| Teto do exemplo em memória | Com `maxItems` cheio, `POST /api/v1/items` responde 409 `conflict` (teste `refuses a new item`) |
 | Um comando de gate | `npm run verify` roda lint, typecheck e testes e sai com código 0 |
 
 ## Planejado

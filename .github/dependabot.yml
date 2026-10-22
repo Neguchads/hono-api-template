@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # @types/node acompanha a major do Node em uso (engines: node >= 24); major nova só junto com a troca de Node.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       dev-dependencies:
         dependency-type: development

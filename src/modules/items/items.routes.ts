@@ -6,15 +6,19 @@ import { fails } from '../../shared/errors.ts';
 import { paginate, paginationQuery } from '../../shared/pagination.ts';
 import { parseOrFail, readJson } from '../../shared/validation.ts';
 
-// Módulo de exemplo com armazenamento em memória e sem limite de itens: só para demonstração.
+// Módulo de exemplo com armazenamento em memória: só para demonstração.
+// O teto de itens evita que POSTs repetidos esgotem a memória do processo.
 // Troque por um repositório em infra/ (com autenticação no POST) antes de publicar.
 type Item = { id: string; name: string; createdAt: string };
+
+const defaultMaxItems = 1000;
 
 // DTO de escrita sem campo de privilégio: chaves extras (role, isAdmin) são descartadas pelo Zod.
 const createItemBody = z.object({ name: z.string().trim().min(1).max(100) });
 const listItemsQuery = paginationQuery(['createdAt', 'name']);
 
-export function createItemsRoutes() {
+export function createItemsRoutes(options: { maxItems?: number } = {}) {
+  const maxItems = options.maxItems ?? defaultMaxItems;
   const items: Item[] = [];
 
   return new Hono<AppEnv>()
@@ -31,6 +35,7 @@ export function createItemsRoutes() {
     })
     .post('/', async (c) => {
       const body = parseOrFail(createItemBody, await readJson(c));
+      if (items.length >= maxItems) throw fails('conflict');
       const item: Item = {
         id: randomUUID(),
         name: body.name,
