@@ -45,16 +45,29 @@ export function redact(value: unknown, depth = 0): unknown {
   if (value instanceof Date) return value.toISOString();
   if (value instanceof Map) return redact(Object.fromEntries(value), depth);
   if (value instanceof Set) return redact([...value], depth);
-  if (value instanceof Error) {
-    const details = { name: value.name, message: value.message, stack: value.stack, cause: value.cause };
-    return redactObject({ ...value, ...details }, depth);
-  }
+  if (value instanceof Error) return serializeError(value, depth);
   if (Array.isArray(value)) {
     const items = value.slice(0, maxArrayItems).map((item) => redact(item, depth + 1));
     if (value.length > maxArrayItems) items.push(`[+${value.length - maxArrayItems} items]`);
     return items;
   }
   return redactObject(value, depth);
+}
+
+// Allowlist: erros de clientes HTTP carregam config, request e response com headers e corpo.
+// Só campos conhecidos e seguros vão para o log; a causa passa pelo mesmo filtro.
+function serializeError(error: Error, depth: number): Record<string, unknown> {
+  const output: Record<string, unknown> = { name: error.name, message: error.message, stack: error.stack };
+  for (const key of ['code', 'status', 'statusCode'] as const) {
+    // Lê só o valor guardado: um getter do erro não roda (nem lança) dentro do logger.
+    const item: unknown = Object.getOwnPropertyDescriptor(error, key)?.value;
+    if (typeof item === 'string' || typeof item === 'number') output[key] = item;
+  }
+  if (error.cause instanceof Error) output.cause = redact(error.cause, depth + 1);
+  else if (error.cause !== undefined && error.cause !== null) {
+    output.cause = typeof error.cause === 'object' ? '[non-error cause]' : String(error.cause);
+  }
+  return output;
 }
 
 function redactObject(value: object, depth: number): Record<string, unknown> {
