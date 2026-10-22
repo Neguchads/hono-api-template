@@ -84,14 +84,21 @@ describe('redact edge cases', () => {
     });
   });
 
-  it('keeps the error cause and custom properties, redacted', () => {
-    const error = Object.assign(new Error('outer', { cause: new Error('inner') }), { code: 'E1', password: 'p' });
+  it('keeps the error cause and only allowlisted properties', () => {
+    const error = Object.assign(new Error('outer', { cause: new Error('inner') }), {
+      code: 'E1',
+      status: 502,
+      config: { data: '{"email":"ana@example.com"}' },
+      password: 'p',
+    });
 
     const output = JSON.stringify(redact(error));
 
     assert.ok(output.includes('"cause":{"name":"Error","message":"inner"'));
     assert.match(output, /"code":"E1"/);
-    assert.ok(output.includes('"password":"[REDACTED]"'));
+    assert.match(output, /"status":502/);
+    assert.ok(!output.includes('ana@example.com'));
+    assert.ok(!output.includes('"password"'));
   });
 });
 
