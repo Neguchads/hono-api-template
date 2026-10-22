@@ -20,7 +20,7 @@ describe('error catalogue', () => {
   });
 
   it('keeps per-field details on unprocessable errors', () => {
-    const fields = [{ path: 'name', code: 'too_small', message: 'Too short' }];
+    const fields = [{ path: 'name', code: 'too-small', message: 'Too short' }];
 
     const error = fails('unprocessable', fields);
 

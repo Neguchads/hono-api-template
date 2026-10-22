@@ -28,7 +28,10 @@ describe('paginationQuery', () => {
 describe('paginate', () => {
   const items = Array.from({ length: 5 }, (_, index) => index);
   const isCursorError = (error: unknown) =>
-    error instanceof AppError && error.status === 422 && error.fields?.[0]?.path === 'cursor';
+    error instanceof AppError &&
+    error.status === 422 &&
+    error.fields?.[0]?.path === 'cursor' &&
+    error.fields[0].code === 'invalid-cursor';
 
   it('returns the first page and a cursor to the next one', () => {
     const { page, pagination } = paginate(items, { limit: 2, orderBy: 'name' });

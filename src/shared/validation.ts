@@ -5,9 +5,16 @@ import { type FieldError, fails } from './errors.ts';
 export function toFieldErrors(error: z.ZodError): FieldError[] {
   return error.issues.map((issue) => ({
     path: issue.path.map(String).join('.'),
-    code: issue.code,
+    code: fieldCode(issue),
     message: issue.message,
   }));
+}
+
+// O código do campo segue o kebab-case do catálogo: too_small vira too-small.
+// Falha de formato leva o formato como sufixo (invalid-format-email), para o front traduzir sem ler a mensagem.
+function fieldCode(issue: z.core.$ZodIssue): string {
+  const raw = issue.code === 'invalid_format' ? `${issue.code}_${issue.format}` : issue.code;
+  return raw.toLowerCase().replaceAll('_', '-');
 }
 
 // Valida a entrada; falha vira 422 com um item por campo.

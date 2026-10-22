@@ -52,7 +52,7 @@ Validação (422):
 
 ```json
 { "error": { "code": "unprocessable", "message": "Some fields are invalid.",
-    "fields": [{ "path": "limit", "code": "too_big", "message": "Too big: expected number to be <=100" }] },
+    "fields": [{ "path": "limit", "code": "too-big", "message": "Too big: expected number to be <=100" }] },
   "meta": { "requestId": "c3ef…", "timestamp": "…" } }
 ```
 
