@@ -59,10 +59,14 @@ export function redact(value: unknown, depth = 0): unknown {
 function serializeError(error: Error, depth: number): Record<string, unknown> {
   const output: Record<string, unknown> = { name: error.name, message: error.message, stack: error.stack };
   for (const key of ['code', 'status', 'statusCode'] as const) {
-    const item: unknown = Reflect.get(error, key);
+    // Lê só o valor guardado: um getter do erro não roda (nem lança) dentro do logger.
+    const item: unknown = Object.getOwnPropertyDescriptor(error, key)?.value;
     if (typeof item === 'string' || typeof item === 'number') output[key] = item;
   }
-  if (error.cause !== undefined) output.cause = redact(error.cause, depth + 1);
+  if (error.cause instanceof Error) output.cause = redact(error.cause, depth + 1);
+  else if (error.cause !== undefined && error.cause !== null) {
+    output.cause = typeof error.cause === 'object' ? '[non-error cause]' : String(error.cause);
+  }
   return output;
 }
 

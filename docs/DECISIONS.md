@@ -56,3 +56,13 @@ Cada decisão tem o porquê, as opções descartadas e a **reversão**: o fato c
 **Por quê:** nenhuma lista sem teto e ninguém ordena por coluna sem índice. Cursor opaco deixa trocar offset por keyset (última chave) sem quebrar cliente.
 
 **Reversão:** com banco e tabelas grandes, offset fica lento (o banco lê e descarta as linhas puladas). Quando uma lista passar de ~10 mil linhas, trocar o conteúdo do cursor para a última chave ordenada.
+
+## 2026-10-21 — Erro no log: allowlist de campos, `message` e `stack` sem filtro
+
+**Decisão:** de um `Error` o log guarda só `name`, `message`, `stack`, `code`, `status`, `statusCode` e a `cause` (se for `Error`, pelo mesmo filtro; se for objeto, vira `[non-error cause]`). Propriedades como `config`, `request` e `response` de clientes HTTP ficam de fora.
+
+**Risco aceito:** `message` e `stack` entram como vieram. Uma lib pode pôr dado na mensagem (URL com `?token=`, `detail` do Postgres com valor de coluna).
+
+**Descartado:** filtrar texto da mensagem por regex (`Bearer \S+`, `token=...`): pega só os formatos previstos, dá falsa segurança e custa manutenção.
+
+**Reversão:** filtrar `message` por regex, ou trocar a mensagem por um código, se um log real mostrar dado pessoal ou credencial vindo de `message` ou `stack`.

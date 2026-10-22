@@ -102,6 +102,51 @@ describe('redact edge cases', () => {
   });
 });
 
+describe('error serialization', () => {
+  it('ends a cyclic cause chain at the depth limit', () => {
+    const first = new Error('first');
+    const second = new Error('second', { cause: first });
+    Object.defineProperty(first, 'cause', { value: second });
+
+    const output = JSON.stringify(redact(first));
+
+    assert.ok(output.includes('[MAX_DEPTH]'));
+  });
+
+  it('filters the cause with the same allowlist', () => {
+    const cause = Object.assign(new Error('inner'), { password: 'p', config: { data: 'ana@example.com' } });
+
+    const output = JSON.stringify(redact(new Error('outer', { cause })));
+
+    assert.ok(output.includes('"message":"inner"'));
+    assert.ok(!output.includes('ana@example.com'));
+    assert.ok(!output.includes('"password"'));
+  });
+
+  it('logs a string cause as text and hides an object cause', () => {
+    const fromString = redact(new Error('a', { cause: 'timeout' }));
+    const fromObject = JSON.stringify(redact(new Error('b', { cause: { config: { data: 'ana@example.com' } } })));
+
+    assert.equal(Reflect.get(Object(fromString), 'cause'), 'timeout');
+    assert.ok(fromObject.includes('[non-error cause]'));
+    assert.ok(!fromObject.includes('ana@example.com'));
+  });
+
+  it('keeps the stack and ignores throwing getters', () => {
+    const error = new Error('with getter');
+    Object.defineProperty(error, 'code', {
+      get() {
+        throw new Error('getter ran');
+      },
+    });
+
+    const output = redact(error);
+
+    assert.match(String(Reflect.get(Object(output), 'stack')), /logger\.test\.ts/);
+    assert.equal(Reflect.get(Object(output), 'code'), undefined);
+  });
+});
+
 describe('createLogger', () => {
   it('writes one JSON line with level, message and redacted fields', () => {
     const { logger, entries } = captureLogger();
