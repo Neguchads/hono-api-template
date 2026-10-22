@@ -27,29 +27,35 @@ describe('paginationQuery', () => {
 
 describe('paginate', () => {
   const items = Array.from({ length: 5 }, (_, index) => index);
+  const isCursorError = (error: unknown) =>
+    error instanceof AppError && error.status === 422 && error.fields?.[0]?.path === 'cursor';
 
   it('returns the first page and a cursor to the next one', () => {
-    const { page, pagination } = paginate(items, { limit: 2 });
+    const { page, pagination } = paginate(items, { limit: 2, orderBy: 'name' });
 
     assert.deepEqual(page, [0, 1]);
     assert.equal(pagination.limit, 2);
-    assert.equal(pagination.nextCursor, encodeCursor(2));
+    assert.equal(pagination.nextCursor, encodeCursor('name', 2));
   });
 
   it('returns a null cursor on the last page', () => {
-    const { page, pagination } = paginate(items, {
-      limit: 2,
-      cursor: encodeCursor(4),
-    });
+    const { page, pagination } = paginate(items, { limit: 2, orderBy: 'name', cursor: encodeCursor('name', 4) });
 
     assert.deepEqual(page, [4]);
     assert.equal(pagination.nextCursor, null);
   });
 
   it('fails with a cursor field error on a forged cursor', () => {
-    assert.throws(
-      () => decodeCursor(Buffer.from('-1').toString('base64url')),
-      (error) => error instanceof AppError && error.status === 422 && error.fields?.[0]?.path === 'cursor',
-    );
+    for (const payload of ['name:-1', 'name:1e3', 'name:0x10', 'name: 1', '', 'name']) {
+      assert.throws(() => decodeCursor(Buffer.from(payload).toString('base64url'), 'name'), isCursorError, payload);
+    }
+  });
+
+  it('rejects a cursor with characters outside base64url', () => {
+    assert.throws(() => decodeCursor(`${encodeCursor('name', 2)}!!`, 'name'), isCursorError);
+  });
+
+  it('rejects a cursor issued for a different orderBy', () => {
+    assert.throws(() => decodeCursor(encodeCursor('name', 2), 'createdAt'), isCursorError);
   });
 });

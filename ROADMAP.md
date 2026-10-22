@@ -14,7 +14,7 @@ Cada item tem um critério de aceite que dá para conferir com um comando.
 | Log JSON com redação | Campo `password`, `api_key` ou `Set-Cookie` sai como `[REDACTED]` (teste `redact`) |
 | Request id | `curl -H "x-request-id: abc" /api/v1/items` devolve `x-request-id: abc` no header e `meta.requestId = "abc"` |
 | Health | `GET /health/live` responde 200; `GET /api/v1/health/live` responde 404 |
-| Paginação limitada | `limit` acima de 100 responde 422; `meta.pagination.nextCursor` é `null` na última página |
+| Paginação limitada | `limit` acima de 100 responde 422; `meta.pagination.nextCursor` é `null` na última página; cursor de outro `orderBy` responde 422 |
 | Teste de arquitetura | Um import de `shared/` para `app.ts` faz `node --test src/architecture.test.ts` falhar |
 | Um comando de gate | `npm run verify` roda lint, typecheck e testes e sai com código 0 |
 

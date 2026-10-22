@@ -56,7 +56,7 @@ Validação (422):
   "meta": { "requestId": "c3ef…", "timestamp": "…" } }
 ```
 
-Log (uma linha JSON por resposta, 4xx como `warn`, 5xx como `error` com stack, health fora do log):
+Log (uma linha JSON por resposta, 4xx como `warn`, 5xx como `error` com stack, health só aparece quando falha):
 
 ```json
 {"time":"…","level":"warn","message":"request rejected","requestId":"c3ef…","method":"GET","route":"/api/v1/items","status":422,"durationMs":2}

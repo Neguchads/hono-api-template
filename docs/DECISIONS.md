@@ -51,7 +51,7 @@ Cada decisão tem o porquê, as opções descartadas e a **reversão**: o fato c
 
 ## 2026-10-21 — Paginação por cursor opaco
 
-**Decisão:** `limit` de 1 a 100 (default 20), `orderBy` só de uma allowlist, `cursor` opaco em base64url. Hoje o cursor guarda um offset; o cliente não sabe disso.
+**Decisão:** `limit` de 1 a 100 (default 20), `orderBy` só de uma allowlist, `cursor` opaco em base64url. Hoje o cursor guarda `orderBy:offset`; o cliente não sabe disso. Cursor gerado para outro `orderBy`, ou adulterado, responde 422.
 
 **Por quê:** nenhuma lista sem teto e ninguém ordena por coluna sem índice. Cursor opaco deixa trocar offset por keyset (última chave) sem quebrar cliente.
 

@@ -6,7 +6,8 @@ import { fails } from '../../shared/errors.ts';
 import { paginate, paginationQuery } from '../../shared/pagination.ts';
 import { parseOrFail, readJson } from '../../shared/validation.ts';
 
-// Módulo de exemplo com armazenamento em memória. Troque por um repositório em infra/ quando houver banco.
+// Módulo de exemplo com armazenamento em memória e sem limite de itens: só para demonstração.
+// Troque por um repositório em infra/ (com autenticação no POST) antes de publicar.
 type Item = { id: string; name: string; createdAt: string };
 
 // DTO de escrita sem campo de privilégio: chaves extras (role, isAdmin) são descartadas pelo Zod.

@@ -10,12 +10,12 @@ import { runWithRequestContext } from './request-context.ts';
 export const requestContext: MiddlewareHandler<AppEnv> = (c, next) =>
   runWithRequestContext({ requestId: c.get('requestId') }, next);
 
-// Uma linha por resposta: 4xx = warn, 5xx = error com stack. Health não loga.
+// Uma linha por resposta: 4xx = warn, 5xx = error com stack. Health só loga quando falha.
 export function requestLogger(logger: Logger): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const startedAt = performance.now();
     await next();
-    if (c.req.path.startsWith('/health')) return;
+    if (c.req.path.startsWith('/health') && c.res.status < 400) return;
     const status = c.res.status;
     const fields = {
       method: c.req.method,
@@ -37,7 +37,10 @@ export const notFoundHandler: NotFoundHandler<AppEnv> = (c) => failure(c, fails(
 
 // Erro conhecido vira envelope com o código do catálogo; o resto vira 500 genérico.
 export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
-  if (error instanceof AppError) return failure(c, error);
+  if (error instanceof AppError) {
+    if (error.status >= 500) c.set('unhandledError', error);
+    return failure(c, error);
+  }
   if (error instanceof HTTPException && error.status < 500) return failure(c, fails(codeForStatus(error.status)));
   return internalError(c, error);
 };

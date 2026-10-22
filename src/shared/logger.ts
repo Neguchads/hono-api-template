@@ -12,36 +12,43 @@ const levelWeight: Record<Threshold, number> = {
   silent: 100,
 };
 
-// Chaves normalizadas (minúsculas, sem - e _) que nunca vão para o log.
-const sensitiveKeys = new Set([
+// Trechos de chave (normalizada: minúscula, sem - e _) que nunca vão para o log.
+// Basta conter o trecho: newPassword, x-api-key e sessionToken também saem escondidos.
+const sensitiveFragments = [
   'password',
   'passwd',
   'secret',
   'token',
-  'accesstoken',
-  'refreshtoken',
-  'idtoken',
   'apikey',
   'authorization',
   'cookie',
-  'setcookie',
-  'clientsecret',
   'privatekey',
+  'credential',
+  'session',
+  'jwt',
   'cpf',
-]);
+];
 
 const maxDepth = 6;
 const maxArrayItems = 20;
 export const redacted = '[REDACTED]';
 
-function normalizeKey(key: string): string {
-  return key.toLowerCase().replaceAll(/[-_]/g, '');
+function isSensitiveKey(key: string): boolean {
+  const normalized = key.toLowerCase().replaceAll(/[-_]/g, '');
+  return sensitiveFragments.some((fragment) => normalized.includes(fragment));
 }
 
 export function redact(value: unknown, depth = 0): unknown {
+  if (typeof value === 'bigint') return value.toString();
   if (value === null || typeof value !== 'object') return value;
   if (depth >= maxDepth) return '[MAX_DEPTH]';
-  if (value instanceof Error) return { name: value.name, message: value.message, stack: value.stack };
+  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Map) return redact(Object.fromEntries(value), depth);
+  if (value instanceof Set) return redact([...value], depth);
+  if (value instanceof Error) {
+    const details = { name: value.name, message: value.message, stack: value.stack, cause: value.cause };
+    return redactObject({ ...value, ...details }, depth);
+  }
   if (Array.isArray(value)) {
     const items = value.slice(0, maxArrayItems).map((item) => redact(item, depth + 1));
     if (value.length > maxArrayItems) items.push(`[+${value.length - maxArrayItems} items]`);
@@ -53,7 +60,7 @@ export function redact(value: unknown, depth = 0): unknown {
 function redactObject(value: object, depth: number): Record<string, unknown> {
   const output: Record<string, unknown> = {};
   for (const [key, item] of Object.entries(value)) {
-    output[key] = sensitiveKeys.has(normalizeKey(key)) ? redacted : redact(item, depth + 1);
+    output[key] = isSensitiveKey(key) ? redacted : redact(item, depth + 1);
   }
   return output;
 }
@@ -68,12 +75,13 @@ export function createLogger(options: { level?: Threshold; sink?: LogSink } = {}
   const sink = options.sink ?? ((line: string) => process.stdout.write(`${line}\n`));
   const write = (level: LogLevel, message: string, fields: Record<string, unknown> = {}) => {
     if (levelWeight[level] < threshold) return;
+    // Campos do chamador primeiro: time, level, message e requestId não podem ser sobrescritos.
     const entry = {
+      ...redactObject(fields, 0),
       time: new Date().toISOString(),
       level,
       message,
       requestId: currentRequestId(),
-      ...redactObject(fields, 0),
     };
     sink(JSON.stringify(entry));
   };

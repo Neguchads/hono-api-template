@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createApp, maxBodyBytes } from './app.ts';
+import { fails } from './shared/errors.ts';
 import { createLogger } from './shared/logger.ts';
 
 type Item = { id: string; name: string; createdAt: string };
@@ -142,6 +143,22 @@ describe('errors', () => {
   });
 });
 
+describe('errors from the catalogue', () => {
+  it('logs message and stack when a handler throws fails("internal")', async () => {
+    const { app, logs } = setup();
+    app.get('/internal', () => {
+      throw fails('internal');
+    });
+
+    const response = await app.request('/internal');
+
+    assert.equal(response.status, 500);
+    const errorLine = logs().find((line) => line.level === 'error');
+    assert.equal(errorLine.error.name, 'AppError');
+    assert.match(errorLine.error.stack, /app\.test\.ts/);
+  });
+});
+
 describe('request id', () => {
   it('reuses x-request-id from the edge in header, meta and log', async () => {
     const { app, logs } = setup();
@@ -170,6 +187,24 @@ describe('request id', () => {
   });
 });
 
+describe('request id on failures', () => {
+  it('matches header and meta on 422 and 500', async () => {
+    const { app } = setup();
+    app.get('/boom', () => {
+      throw new Error('x');
+    });
+
+    for (const path of ['/api/v1/items?limit=0', '/boom']) {
+      const response = await app.request(path, { headers: { 'x-request-id': 'fail-1' } });
+      const body = await readBody(response);
+
+      assert.ok(response.status >= 400, path);
+      assert.equal(response.headers.get('x-request-id'), 'fail-1');
+      assert.equal(body.meta.requestId, 'fail-1');
+    }
+  });
+});
+
 describe('request log', () => {
   it('logs 4xx as warn with the matched route, not the raw URL', async () => {
     const { app, logs } = setup();
@@ -190,12 +225,24 @@ describe('request log', () => {
     assert.equal(logs().at(-1).level, 'info');
   });
 
-  it('does not log health checks', async () => {
+  it('does not log successful health checks but logs failing ones', async () => {
     const { app, logs } = setup();
+    app.get('/health/boom', () => {
+      throw new Error('database down');
+    });
 
     await app.request('/health/live');
+    await app.request('/api/v1/items');
+    await app.request('/health/boom');
 
-    assert.equal(logs().length, 0);
+    assert.deepEqual(
+      logs().map((line) => [line.level, line.route]),
+      [
+        ['info', '/api/v1/items'],
+        ['error', '/health/boom'],
+      ],
+    );
+    assert.match(logs()[1].error.message, /database down/);
   });
 });
 

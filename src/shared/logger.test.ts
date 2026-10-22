@@ -52,6 +52,49 @@ describe('redact', () => {
   });
 });
 
+describe('redact edge cases', () => {
+  it('hides keys that only contain a sensitive word', () => {
+    const output = redact({ newPassword: 'p', 'x-api-key': 'k', sessionId: 's', jwt: 'j', userName: 'ana' });
+
+    assert.deepEqual(output, {
+      newPassword: redacted,
+      'x-api-key': redacted,
+      sessionId: redacted,
+      jwt: redacted,
+      userName: 'ana',
+    });
+  });
+
+  it('keeps Date, Map, Set and bigint readable instead of empty objects', () => {
+    const output = redact({
+      at: new Date('2026-01-02T03:04:05.000Z'),
+      map: new Map([
+        ['token', 't'],
+        ['name', 'n'],
+      ]),
+      set: new Set([1, 2]),
+      big: 10n,
+    });
+
+    assert.deepEqual(output, {
+      at: '2026-01-02T03:04:05.000Z',
+      map: { token: redacted, name: 'n' },
+      set: [1, 2],
+      big: '10',
+    });
+  });
+
+  it('keeps the error cause and custom properties, redacted', () => {
+    const error = Object.assign(new Error('outer', { cause: new Error('inner') }), { code: 'E1', password: 'p' });
+
+    const output = JSON.stringify(redact(error));
+
+    assert.ok(output.includes('"cause":{"name":"Error","message":"inner"'));
+    assert.match(output, /"code":"E1"/);
+    assert.ok(output.includes('"password":"[REDACTED]"'));
+  });
+});
+
 describe('createLogger', () => {
   it('writes one JSON line with level, message and redacted fields', () => {
     const { logger, entries } = captureLogger();
@@ -75,6 +118,27 @@ describe('createLogger', () => {
     const [inside, outside] = entries();
     assert.equal(inside.requestId, 'req-123');
     assert.equal(outside.requestId, undefined);
+  });
+
+  it('does not let caller fields overwrite level, message or requestId', () => {
+    const { logger, entries } = captureLogger();
+
+    runWithRequestContext({ requestId: 'real' }, () =>
+      logger.info('real message', { level: 'error', message: 'fake', requestId: 'fake' }),
+    );
+
+    const [entry] = entries();
+    assert.equal(entry.level, 'info');
+    assert.equal(entry.message, 'real message');
+    assert.equal(entry.requestId, 'real');
+  });
+
+  it('serializes bigint fields without throwing', () => {
+    const { logger, entries } = captureLogger();
+
+    logger.info('count', { total: 2n ** 64n });
+
+    assert.equal(entries()[0].total, '18446744073709551616');
   });
 
   it('drops lines below the configured level', () => {
