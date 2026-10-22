@@ -56,14 +56,24 @@ describe('parseOrFail', () => {
     assert.deepEqual(fields, [['email', 'invalid-format-email']]);
   });
 
+  it('turns underscores inside the format suffix into hyphens', () => {
+    const fields = fieldsOf(z.object({ slug: z.string().startsWith('a') }), { slug: 'b' });
+
+    assert.deepEqual(fields, [['slug', 'invalid-format-starts-with']]);
+  });
+
   it('answers every field code in kebab-case, like the error catalogue', () => {
-    const mixed = z.object({ age: z.int(), kind: z.enum(['a', 'b']), tags: z.array(z.string()).max(1) });
+    const mixed = z.object({
+      age: z.int(),
+      kind: z.enum(['a', 'b']),
+      tags: z.array(z.string()).max(1),
+      even: z.number().refine((value) => value % 2 === 0),
+    });
 
-    const fields = fieldsOf(mixed, { age: 1.5, kind: 'c', tags: ['x', 'y'] });
+    const fields = fieldsOf(mixed, { age: 1.5, kind: 'c', tags: ['x', 'y'], even: 3 });
+    const codes = fields.map(([, code]) => code);
 
-    assert.deepEqual(
-      fields.map(([, code]) => code),
-      ['invalid-type', 'invalid-value', 'too-big'],
-    );
+    assert.deepEqual(codes, ['invalid-type', 'invalid-value', 'too-big', 'custom']);
+    for (const code of codes) assert.match(code, /^[a-z]+(-[a-z0-9]+)*$/);
   });
 });
