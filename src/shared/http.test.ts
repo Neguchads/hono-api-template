@@ -59,4 +59,29 @@ describe('errorHandler with HTTPException', () => {
     assert.equal(response.headers.get('x-upstream-host'), null);
     assert.equal(body.error.code, 'internal');
   });
+
+  it('does not forward headers that describe a different body or set cookies', async () => {
+    const original = new Response(null, {
+      status: 400,
+      headers: { 'Content-Encoding': 'gzip', 'Set-Cookie': 'session=x', ETag: '"abc"', 'Retry-After': '30' },
+    });
+    const app = appThrowing(new HTTPException(400, { res: original }));
+
+    const response = await app.request('/boom');
+
+    assert.equal(response.headers.get('content-encoding'), null);
+    assert.equal(response.headers.get('set-cookie'), null);
+    assert.equal(response.headers.get('etag'), null);
+    assert.equal(response.headers.get('retry-after'), '30');
+  });
+
+  it('treats a non-error HTTPException as an internal error', async () => {
+    const redirect = new Response(null, { status: 302, headers: { Location: 'https://example.com' } });
+    const app = appThrowing(new HTTPException(302, { res: redirect }));
+
+    const response = await app.request('/boom');
+
+    assert.equal(response.status, 500);
+    assert.equal(response.headers.get('location'), null);
+  });
 });

@@ -41,7 +41,7 @@ export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
     if (error.status >= 500) c.set('unhandledError', error);
     return failure(c, error);
   }
-  if (error instanceof HTTPException && error.status < 500) {
+  if (error instanceof HTTPException && error.status >= 400 && error.status < 500) {
     const response = failure(c, fails(codeForStatus(error.status)));
     copyExceptionHeaders(error, response);
     return response;
@@ -50,12 +50,13 @@ export const errorHandler: ErrorHandler<AppEnv> = (error, c) => {
 };
 
 // Um middleware (ex.: basicAuth) pode anexar headers à exceção, como o WWW-Authenticate do 401.
-// O corpo é sempre o envelope, então os headers que descrevem o corpo não são copiados.
-const bodyHeaders = new Set(['content-type', 'content-length']);
+// Lista de permitidos: o corpo é sempre o envelope, então headers do corpo original
+// (Content-Encoding, ETag) e cookies não passam.
+const forwardedHeaders = new Set(['www-authenticate', 'retry-after', 'allow', 'cache-control']);
 
 function copyExceptionHeaders(error: HTTPException, response: Response) {
   for (const [name, value] of error.res?.headers ?? []) {
-    if (!bodyHeaders.has(name)) response.headers.set(name, value);
+    if (forwardedHeaders.has(name)) response.headers.set(name, value);
   }
 }
 
