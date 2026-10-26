@@ -28,7 +28,7 @@ export function encodeCursor(orderBy: string, offset: number): string {
 export function decodeCursor(cursor: string, orderBy: string): number {
   const match = /^(\w+):(\d{1,15})$/.exec(Buffer.from(cursor, 'base64url').toString());
   if (!match || match[1] !== orderBy || encodeCursor(orderBy, Number(match[2])) !== cursor) {
-    throw fails('unprocessable', [{ path: 'cursor', code: 'invalid_cursor', message: 'Invalid cursor' }]);
+    throw fails('unprocessable', [{ path: 'cursor', code: 'invalid-cursor', message: 'Invalid cursor' }]);
   }
   return Number(match[2]);
 }

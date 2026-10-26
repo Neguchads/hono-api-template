@@ -66,3 +66,13 @@ Cada decisão tem o porquê, as opções descartadas e a **reversão**: o fato c
 **Descartado:** filtrar texto da mensagem por regex (`Bearer \S+`, `token=...`): pega só os formatos previstos, dá falsa segurança e custa manutenção.
 
 **Reversão:** filtrar `message` por regex, ou trocar a mensagem por um código, se um log real mostrar dado pessoal ou credencial vindo de `message` ou `stack`.
+
+## 2026-10-22 — Códigos de campo do 422 em kebab-case
+
+**Decisão:** o `code` de cada item de `fields` segue o kebab-case do catálogo de erros. O código do Zod é convertido (`too_small` vira `too-small`), e falha de formato leva o formato como sufixo (`invalid-format-email`). O `invalid_cursor` da paginação virou `invalid-cursor`.
+
+**Por quê:** um vocabulário só no contrato. O front traduz e marca o campo pelo código, sem misturar dois estilos nem ler a mensagem em inglês.
+
+**Descartado:** códigos próprios mapeados um a um a partir do Zod (uma tabela a manter a cada versão do Zod) e manter o snake_case do Zod (dois estilos na mesma resposta).
+
+**Reversão:** se uma versão do Zod mudar os nomes dos códigos, o contrato muda junto. Quando houver um cliente em produção, trocar a conversão por uma tabela fixa, com teste que quebre ao surgir um código novo.

@@ -104,7 +104,7 @@ describe('errors', () => {
     assert.equal(body.error.code, 'unprocessable');
     assert.deepEqual(
       body.error.fields.map((field) => [field.path, field.code]),
-      [['name', 'too_small']],
+      [['name', 'too-small']],
     );
   });
 
