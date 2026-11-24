@@ -101,4 +101,4 @@ Testes ficam ao lado do arquivo (`*.test.ts`).
 3. Nova variável de ambiente: adicione no schema de `src/config/env.ts` e no `.env.example`.
 4. Rode `npm run verify` antes de abrir PR.
 
-Inspirado nas ideias (não no código) da base [GGLAGTEAM/nestjs-modulith](https://github.com/GGLAGTEAM/nestjs-modulith). Todo o código aqui foi escrito do zero.
+Todo o código aqui foi escrito do zero.
