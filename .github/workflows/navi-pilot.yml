@@ -1,0 +1,15 @@
+name: NAVI pilot
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: navi-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    uses: Neguchads/navi-core/.github/workflows/reusable-ci.yml@14bdeb004635c2b4dd06589e075f7fdfd70e4e13
+    with:
+      core_sha: 14bdeb004635c2b4dd06589e075f7fdfd70e4e13

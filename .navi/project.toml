@@ -1,0 +1,18 @@
+schema_version = 1
+
+[project]
+name = "backend-template"
+visibility = "private"
+maturity = "experimental"
+profile = "typescript-backend"
+
+[verification]
+require_real_tests = true
+timeout_seconds = 900
+
+[knowledge]
+public_export = false
+
+[agents]
+approval_for_production = true
+parallel_workers = 2
