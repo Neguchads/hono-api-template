@@ -29,7 +29,7 @@ jobs:
               return subprocess.run(["git",*map(str,args)],env=auth if clone else env,capture_output=True,text=True,check=True,timeout=120).stdout.strip()
           def refs(path):
               return git("-C",path,"for-each-ref","--format=%(refname) %(objectname)").splitlines()
-          report={"scope":"private ephemeral restore rehearsal; no retained bundle","status":"failed"}
+          report={"scope":"private encrypted Git recovery export","status":"failed"}
           try:
               with tempfile.TemporaryDirectory(prefix="navi-private-recovery-") as directory:
                   p=pathlib.Path(directory);mirror=p/"mirror.git";restored=p/"restore.git";bundle=p/"backup.bundle"
@@ -48,6 +48,18 @@ jobs:
                   git("-C",restored,"symbolic-ref","HEAD","refs/heads/main")
                   git("-C",restored,"fsck","--full")
                   if original!=refs(restored) or head!=git("-C",restored,"rev-parse","HEAD"):raise RuntimeError("restore mismatch")
+                  cert=p/"recipient.pem"
+                  cert.write_text("-----BEGIN CERTIFICATE-----\nMIIEJzCCAo+gAwIBAgIUGbxPebI6hNxsgk++a2AiTFCjjvYwDQYJKoZIhvcNAQEL\nBQAwIzEhMB8GA1UEAwwYTkFWSSBSZWNvdmVyeSAyMDI2LTExLTI1MB4XDTI2MTEy\nNTAzMjM1NVoXDTM2MTEyMjAzMjM1NVowIzEhMB8GA1UEAwwYTkFWSSBSZWNvdmVy\neSAyMDI2LTExLTI1MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAuplT\n/5bY9KfFJ4P2CbXFMOSlTT+cGQt9+m2cUfaXZMAFefFIiNRWPnRavQLLo7GsDaZz\n+EoAL+HqVCQArxVQwVopWDv+3JOFVYTg/uVaTrlq7MvlusjaXDa4+NC2TVXJfKWr\nuqbutLk9y6RxXuMeZszdXXCwhzO1qCGGfj8brRZrXiCywerW4mwi93s1OMsT6lIZ\nJD8Vf2txOtvTJOffML9Ea7uigdk4Wozz5x0z+XytU7DZZlKud4c8I7tSEEgiuG2z\n+g3LFbg8gMLgIq/F/tUGlXGE7BsMXE8uePb9kMGQPXCDK5fdpFG7fMJZgbsA6SaR\n+mNxOozCz0RW09WepL/FkbVQ0obB9BhEEgKz/rfQWkr2aIMdCeipSjctAjBAmAaK\nvE3xL7wF4hqTzlnGKfHfnui1IYIjtUn0ihPTMquNnSHQAmwlS0bxzFXM3xvTGliw\n23fKAWyYznQGDx8hJrR8TafV9m1XUtxjPKTtAILyE4pok5GYtCFHU2+DNnqlAgMB\nAAGjUzBRMB0GA1UdDgQWBBRi5V/D2q+t3QXMntFsCyhxE6T+ljAfBgNVHSMEGDAW\ngBRi5V/D2q+t3QXMntFsCyhxE6T+ljAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3\nDQEBCwUAA4IBgQCm0qVJo/9NawOrzIVCnoLP+178qlMIRQtZwS7YK+yzvbLY+ZFo\naSiOJFl40ny7s1cra2d9avnpJ7ykm/28foDUPTodXAtSxWzje4qHViMKpw/phOQ8\nfKhvIe6S7XtvcCNS0wH4Rhl1hSkiYQIZF6DIrOl1BZl7+n5w8d1HuGUnAmiF189+\neODcLfa8HwcrsPNMkNOUQ0hFwrFxZzVZEivy9SM+OzgJ0NMObgx5yVJLGFrt32qh\nH38uJCNMR6BlJN2T70G4Nb6PFMRsCfHsyJVQ+wP/X69mOupcr9vNg8M0kaKBw5mG\ngFw1Q2cdOJ/Nquj2+pz1E8DBAaeQDpEeWb79jdS6Xfv61b8U77WvIunZ37pvRxeC\ng/CyhT+8U5myLNwoDc1EjT2LLEeCwOE1f7p4wtaXQu4VKv9E0SGcJaHlFsQWrTbR\nAx2VSNTjOximYpmhg8h+Ra2NKFIkwsoAHLCpSzcoAlgdSHW3FlvVRuU8LAillc3I\nzanJ8RORMVXg0Lg=\n-----END CERTIFICATE-----\n",encoding="ascii")
+                  der=subprocess.check_output(["openssl","x509","-in",str(cert),"-outform","DER"],env=env)
+                  recipient=hashlib.sha256(der).hexdigest()
+                  if recipient!="37dab806e8d5a75fe0fe0b1ac2e27cb4b82116de6aeacd2214c6ea357e8cd7e9":raise RuntimeError("recipient mismatch")
+                  dest=pathlib.Path(os.environ["RUNNER_TEMP"])/"encrypted"
+                  dest.mkdir(mode=0o700,exist_ok=False)
+                  encrypted=dest/"recovery.bundle.cms"
+                  subprocess.run(["openssl","cms","-encrypt","-binary","-aes-256-gcm","-in",str(bundle),"-out",str(encrypted),"-outform","DER",str(cert)],env=env,check=True,timeout=120,capture_output=True)
+                  with encrypted.open("rb") as f:
+                      cipher=hashlib.file_digest(f,"sha256").hexdigest()
+                  (dest/"receipt.json").write_text(json.dumps({"repository":"backend-template","default_branch":"main","commit":head,"refs":original,"bundle_sha256":h.hexdigest(),"bundle_bytes":size,"cipher_sha256":cipher,"recipient_sha256":recipient,"scope":"private encrypted Git bundle; Git objects/advertised refs only"},indent=2),encoding="utf-8")
                   report.update(status="passed",commit=head,refs=len(original),bundle_sha256=h.hexdigest(),bundle_bytes=size)
           except (OSError,RuntimeError,subprocess.SubprocessError) as exc:
               report["error_type"]=type(exc).__name__
@@ -58,11 +70,10 @@ jobs:
           print(json.dumps(report,indent=2))
           raise SystemExit(0 if report["status"]=="passed" else 1)
           PY
-      - name: Retain only private verification metadata
-        if: always()
+      - name: Retain private encrypted backup
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: private-recovery-receipt
-          path: ${{ runner.temp }}/private-recovery.json
+          name: encrypted-recovery-backend-template
+          path: ${{ runner.temp }}/encrypted
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
