@@ -10,6 +10,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    uses: Neguchads/navi-core/.github/workflows/reusable-ci.yml@14bdeb004635c2b4dd06589e075f7fdfd70e4e13
+    uses: Neguchads/navi-core/.github/workflows/reusable-ci.yml@e9fa2e4c825615ddc6f0a24b65d7139ec38fc477
     with:
-      core_sha: 14bdeb004635c2b4dd06589e075f7fdfd70e4e13
+      core_sha: e9fa2e4c825615ddc6f0a24b65d7139ec38fc477
