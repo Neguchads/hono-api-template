@@ -102,3 +102,11 @@ Testes ficam ao lado do arquivo (`*.test.ts`).
 4. Rode `npm run verify` antes de abrir PR.
 
 Todo o código aqui foi escrito do zero.
+
+## Autoria e licenciamento
+
+Backend Template é um projeto original desenvolvido por Gustavo (Neguchads).
+
+Copyright (c) 2026 Gustavo (Neguchads), referente às contribuições originais de sua titularidade. As dependências externas, incluindo Hono, Zod, Biome, TypeScript e Node.js, permanecem sob seus respectivos termos e avisos de autoria.
+
+A licença de redistribuição do código original ainda deve ser definida pelo titular. Este aviso de autoria não concede uma licença pública adicional nem altera os direitos de terceiros.
