@@ -1,7 +1,7 @@
 schema_version = 1
 
 [project]
-name = "backend-template"
+name = "navi-governance"
 visibility = "private"
 maturity = "experimental"
 profile = "typescript-backend"

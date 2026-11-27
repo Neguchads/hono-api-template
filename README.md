@@ -1,6 +1,10 @@
-# backend-template
+# NAVI Governance
 
-Template mínimo de API em **Node 24 + TypeScript + Hono**, para começar um backend novo já com os padrões que uma API de produção precisa: um formato só de resposta, erros com código estável, validação com erro por campo, log em JSON sem vazar senha, request id e health check.
+Governança de engenharia para o ecossistema NAVI. Este repositório reúne as regras de contribuição, revisão, validação e publicação, com uma base de API em Node 24, TypeScript e Hono.
+
+[Política de contribuição](CONTRIBUTING.md) · [Decisões técnicas](docs/DECISIONS.md) · [Segurança](SECURITY.md)
+
+A API atual oferece health checks e um módulo de exemplo. A aplicação das regras depende da revisão do PR e dos controles habilitados no GitHub.
 
 ## Problema que resolve
 
