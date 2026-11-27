@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "policies": [
+    {
+      "id": "NG-01",
+      "title": "Project identity",
+      "requirement": "Every governed project declares its architecture, verification profile and release scope.",
+      "kind": "gate",
+      "reference": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features"
+    },
+    {
+      "id": "NG-02",
+      "title": "Acceptance contract",
+      "requirement": "Material changes identify observable outcomes before implementation.",
+      "kind": "gate",
+      "reference": "https://github.com/github/spec-kit"
+    },
+    {
+      "id": "NG-03",
+      "title": "Traceable history",
+      "requirement": "Use readable commit intent and preserve reviewed history; branch strategy follows project needs.",
+      "kind": "review",
+      "reference": "https://www.conventionalcommits.org/en/v1.0.0/"
+    },
+    {
+      "id": "NG-04",
+      "title": "Change control",
+      "requirement": "Protected changes require a pull request and applicable repository checks.",
+      "kind": "gate",
+      "reference": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets"
+    },
+    {
+      "id": "NG-05",
+      "title": "Test evidence",
+      "requirement": "Verification records identify tested revision, command, outcome and artifact where applicable.",
+      "kind": "gate",
+      "reference": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+      "id": "NG-06",
+      "title": "Risk review",
+      "requirement": "Review security, data and compatibility risks proportionally; obtain independent review when required.",
+      "kind": "review",
+      "reference": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+      "id": "NG-07",
+      "title": "Dependency assurance",
+      "requirement": "Pin or record resolved dependencies, evaluate license and vulnerability exposure.",
+      "kind": "gate",
+      "reference": "https://openssf.org/"
+    },
+    {
+      "id": "NG-08",
+      "title": "Data boundaries",
+      "requirement": "Do not commit secrets or distribute unauthorized assets; enforce least privilege.",
+      "kind": "gate",
+      "reference": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+      "id": "NG-09",
+      "title": "Release identity",
+      "requirement": "Bind release package to exact revision and digest; preserve tested bytes.",
+      "kind": "gate",
+      "reference": "https://slsa.dev/"
+    },
+    {
+      "id": "NG-10",
+      "title": "Release version",
+      "requirement": "Use a documented versioning scheme; SemVer where applicable.",
+      "kind": "review",
+      "reference": "https://semver.org/"
+    },
+    {
+      "id": "NG-11",
+      "title": "Recovery",
+      "requirement": "Plan rollback and preserve recoverable state before irreversible changes.",
+      "kind": "review",
+      "reference": "https://dora.dev/capabilities/"
+    },
+    {
+      "id": "NG-12",
+      "title": "Agent autonomy",
+      "requirement": "Select zero or one host by default; authorize external actions and budgets separately.",
+      "kind": "review",
+      "reference": "https://github.com/agentsmd/agents.md"
+    },
+    {
+      "id": "NG-13",
+      "title": "External signals",
+      "requirement": "Treat changing third-party reports as dated evidence, not deterministic proof.",
+      "kind": "review",
+      "reference": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+      "id": "NG-14",
+      "title": "Policy lifecycle",
+      "requirement": "Record exceptions, scope, rationale and expiry; never silently convert a failure into a pass.",
+      "kind": "review",
+      "reference": "https://www.rfc-editor.org/rfc/rfc8174"
+    },
+    {
+      "id": "NG-15",
+      "title": "Operational measurement",
+      "requirement": "Measure delivery and reliability against a defined baseline; avoid unsupported productivity claims.",
+      "kind": "review",
+      "reference": "https://dora.dev/capabilities/"
+    }
+  ]
+}
