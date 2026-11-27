@@ -1,3 +1,9 @@
+<!-- Staged additive conversion: original backend README preserved below. -->
+
+## NAVI Governance (private foundation)
+
+[Governance documentation](governance/README.md) · Original backend template remains intact during migration. The offline governance evaluator has no mandatory AI or framework dependency.
+
 # backend-template
 
 Template mínimo de API em **Node 24 + TypeScript + Hono**, para começar um backend novo já com os padrões que uma API de produção precisa: um formato só de resposta, erros com código estável, validação com erro por campo, log em JSON sem vazar senha, request id e health check.
