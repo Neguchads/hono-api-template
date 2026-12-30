@@ -1,10 +1,8 @@
-# NAVI Governance
+# Hono API Template
 
-Governança de engenharia para o ecossistema NAVI. Este repositório reúne as regras de contribuição, revisão, validação e publicação, com uma base de API em Node 24, TypeScript e Hono.
+Template mínimo de API em **Node 24 + TypeScript + Hono**, com validação de ambiente, envelope de resposta, catálogo de erros, logs JSON com redação de segredos, request id, health checks, paginação e testes de arquitetura.
 
 [Política de contribuição](CONTRIBUTING.md) · [Decisões técnicas](docs/DECISIONS.md) · [Segurança](SECURITY.md)
-
-A API atual oferece health checks e um módulo de exemplo. A aplicação das regras depende da revisão do PR e dos controles habilitados no GitHub.
 
 ## Problema que resolve
 
